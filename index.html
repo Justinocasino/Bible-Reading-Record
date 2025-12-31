@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bible Reading Planner (KJV)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #1e293b;
+      --accent: #22c55e;
+      --accent-soft: rgba(34,197,94,0.18);
+      --accent-strong: #16a34a;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --border: #334155;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-soft: 0 18px 45px rgba(15,23,42,0.68);
+      --shadow-chip: 0 10px 25px rgba(15,23,42,0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2933 0, #020617 40%, #020617 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 16px 16px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 6px 4px;
+    }
+
+    .logo-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 20% 0%, #4ade80, #22c55e 28%, #16a34a 60%, #15803d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 22px;
+      box-shadow: var(--shadow-chip);
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title-wrap h1 {
+      font-size: 21px;
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .title-wrap p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: rgba(15,23,42,0.86);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 16px;
+      border: 1px solid rgba(148,163,184,0.22);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cbd5f5;
+    }
+
+    .card-header small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      border: 1px solid rgba(148,163,184,0.45);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15,23,42,0.9);
+      box-shadow: var(--shadow-chip);
+    }
+
+    .chip-strong {
+      border-color: rgba(34,197,94,0.75);
+      color: #bbf7d0;
+      background: radial-gradient(circle at 0% 0%, rgba(22,163,74,0.3), rgba(15,23,42,0.96));
+    }
+
+    .chip-pill {
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      border: 1px solid rgba(148,163,184,0.5);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip-pill strong {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .accent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(34,197,94,0.18);
+    }
+
+    .today-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .today-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .today-main span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .today-main small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .today-date {
+      font-weight: 600;
+    }
+
+    .select-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .select-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    select, input[type="date"] {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15,23,42,0.96);
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: 13px;
+      outline: none;
+      appearance: none;
+    }
+
+    select:focus, input[type="date"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.3);
+    }
+
+    .plan-meta {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .plan-meta strong {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .tag-kjv {
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.96);
+      color: #c4d4ff;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-top: 10px;
+      padding: 10px 10px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148,163,184,0.35);
+      background: linear-gradient(120deg, rgba(34,197,94,0.11), rgba(15,23,42,0.96));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-label-row strong {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.8);
+      overflow: hidden;
+      border: 1px solid rgba(15,23,42,0.9);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #4ade80, #bbf7d0);
+      transition: width 0.35s ease-out;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .progress-stats span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .progress-pill {
+      border-radius: 999px;
+      border: 1px solid rgba(34,197,94,0.5);
+      padding: 3px 8px;
+      font-size: 11px;
+      color: #bbf7d0;
+      background: rgba(15,23,42,0.9);
+    }
+
+    /* Today readings */
+    .today-readings {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reading-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.96);
+      font-size: 13px;
+    }
+
+    .reading-pill-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .reading-pill-main strong {
+      font-weight: 600;
+    }
+
+    .reading-pill-main small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .reading-status {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      color: var(--muted);
+    }
+
+    .reading-status.done {
+      border-color: rgba(34,197,94,0.7);
+      background: var(--accent-soft);
+      color: #bbf7d0;
+    }
+
+    .btn-primary, .btn-outline, .btn-subtle {
+      border-radius: 999px;
+      padding: 8px 14px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #022c22;
+      box-shadow: 0 12px 30px rgba(34,197,94,0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-subtle {
+      background: rgba(15,23,42,0.96);
+      border: 1px dashed rgba(148,163,184,0.5);
+      color: var(--muted);
+    }
+
+    .btn-primary:active,
+    .btn-outline:active,
+    .btn-subtle:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .today-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Daily list */
+    .days-card {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .days-list {
+      margin-top: 6px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #4b5563 transparent;
+    }
+
+    .days-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .days-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .days-list::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border-radius: 999px;
+    }
+
+    .day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      background: rgba(15,23,42,0.98);
+      border: 1px solid rgba(31,41,55,0.9);
+      font-size: 13px;
+    }
+
+    .day-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .day-main span:first-child {
+      font-weight: 500;
+    }
+
+    .day-main small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .day-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .day-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .day-checkbox.checked {
+      border-color: rgba(34,197,94,0.8);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.4);
+    }
+
+    .day-status-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .day-status-label.done {
+      color: #bbf7d0;
+    }
+
+    .day-today-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(251,191,36,0.8);
+      color: #facc15;
+      background: rgba(15,23,42,0.95);
+    }
+
+    .warning-text {
+      font-size: 11px;
+      color: var(--danger);
+      margin-top: 6px;
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 400px) {
+      .title-wrap h1 {
+        font-size: 18px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .day-row {
+        padding: 7px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="logo-circle">B</div>
+      <div class="title-wrap">
+        <h1>Bible Reading Planner</h1>
+        <p>Track your daily KJV readings with a 2026 schedule.</p>
+      </div>
+    </header>
+
+    <!-- Plan and today overview -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Plan overview</h2>
+        <small id="yearLabel">Year 2026 · Whole Bible</small>
+      </div>
+
+      <div class="today-row">
+        <div class="today-main">
+          <span>
+            <span class="accent-dot"></span>
+            <span class="today-date" id="todayDateText"></span>
+          </span>
+          <small id="todayPlanInfo">Today’s schedule inside your 2026 reading plan.</small>
+        </div>
+        <div>
+          <span class="tag-kjv">KJV only</span>
+        </div>
+      </div>
+
+      <div class="chips-row">
+        <div class="chip chip-strong">
+          <span>📖</span>
+          <span id="planNameChip">Whole Bible in 1 year</span>
+        </div>
+        <div class="chip">
+          <span>📅</span>
+          <span id="planDatesChip">Jan 1 – Dec 31, 2026</span>
+        </div>
+        <div class="chip">
+          <span>✝️</span>
+          <span id="planSummaryChip">KJV · OT &amp; NT blended</span>
+        </div>
+      </div>
+
+      <div class="select-row" style="margin-top: 12px;">
+        <div class="select-group">
+          <label for="planSelect">Plan</label>
+          <select id="planSelect">
+            <option value="custom_2026">Bible Reading Record · "2026"</option>
+          </select>
+        </div>
+        <div class="select-group">
+          <label for="startDate">Start date</label>
+          <input type="date" id="startDate" />
+        </div>
+      </div>
+
+      <div class="plan-meta">
+        <div>
+          <span class="chip-pill">
+            <strong id="chaptersCountLabel">1189</strong>&nbsp;chapters total
+          </span>
+        </div>
+        <div>
+          <span class="chip-pill">
+            Day <strong id="currentDayIndexLabel">1</strong> of <strong id="totalDaysLabel">365</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label-row">
+          <span>Progress through this plan</span>
+          <span><strong id="progressPercentLabel">0%</strong></span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-stats">
+          <span>
+            ✅ Completed:&nbsp;<strong id="completedDaysLabel">0</strong> days
+          </span>
+          <span>
+            ⏳ Remaining:&nbsp;<strong id="remainingDaysLabel">365</strong> days
+          </span>
+        </div>
+      </div>
+
+      <div class="today-readings" id="todayReadingsContainer">
+        <!-- Filled by JS -->
+      </div>
+
+      <div class="today-actions">
+        <button class="btn-primary" id="markTodayDoneBtn">Mark today as done</button>
+        <button class="btn-outline" id="goToTodayBtn">Jump to today</button>
+      </div>
+    </section>
+
+    <!-- Daily list -->
+    <section class="card days-card">
+      <div class="card-header">
+        <h2>Daily schedule</h2>
+        <small id="daysHeaderLabel">Every day of your 2026 plan</small>
+      </div>
+
+      <div class="chips-row">
+        <div class="chip-pill">
+          <strong>Tip:</strong> Tap the circle to check off a day.
+        </div>
+        <button class="btn-subtle" id="resetProgressBtn" style="margin-left:auto;">
+          Reset progress
+        </button>
+      </div>
+
+      <div class="warning-text" id="warningText" style="display:none;">
+        Progress is stored only on this device (using your browser’s local storage).
+      </div>
+
+      <div class="days-list" id="daysList">
+        <!-- Day rows injected here -->
+      </div>
+
+      <p class="footer-note">
+        All references are for reading in the King James Version (KJV).
+      </p>
+    </section>
+  </div>
+
+  <script>
+    /***********************************************
+     *  BASIC DATA: BOOKS, CHAPTERS, AND UTILITIES *
+     ***********************************************/
+
+    const BOOKS = [
+      { name: "Genesis", chapters: 50 },
+      { name: "Exodus", chapters: 40 },
+      { name: "Leviticus", chapters: 27 },
+      { name: "Numbers", chapters: 36 },
+      { name: "Deuteronomy", chapters: 34 },
+      { name: "Joshua", chapters: 24 },
+      { name: "Judges", chapters: 21 },
+      { name: "Ruth", chapters: 4 },
+      { name: "1 Samuel", chapters: 31 },
+      { name: "2 Samuel", chapters: 24 },
+      { name: "1 Kings", chapters: 22 },
+      { name: "2 Kings", chapters: 25 },
+      { name: "1 Chronicles", chapters: 29 },
+      { name: "2 Chronicles", chapters: 36 },
+      { name: "Ezra", chapters: 10 },
+      { name: "Nehemiah", chapters: 13 },
+      { name: "Esther", chapters: 10 },
+      { name: "Job", chapters: 42 },
+      { name: "Psalms", chapters: 150 },
+      { name: "Proverbs", chapters: 31 },
+      { name: "Ecclesiastes", chapters: 12 },
+      { name: "Song of Solomon", chapters: 8 },
+      { name: "Isaiah", chapters: 66 },
+      { name: "Jeremiah", chapters: 52 },
+      { name: "Lamentations", chapters: 5 },
+      { name: "Ezekiel", chapters: 48 },
+      { name: "Daniel", chapters: 12 },
+      { name: "Hosea", chapters: 14 },
+      { name: "Joel", chapters: 3 },
+      { name: "Amos", chapters: 9 },
+      { name: "Obadiah", chapters: 1 },
+      { name: "Jonah", chapters: 4 },
+      { name: "Micah", chapters: 7 },
+      { name: "Nahum", chapters: 3 },
+      { name: "Habakkuk", chapters: 3 },
+      { name: "Zephaniah", chapters: 3 },
+      { name: "Haggai", chapters: 2 },
+      { name: "Zechariah", chapters: 14 },
+      { name: "Malachi", chapters: 4 },
+      // New Testament
+      { name: "Matthew", chapters: 28 },
+      { name: "Mark", chapters: 16 },
+      { name: "Luke", chapters: 24 },
+      { name: "John", chapters: 21 },
+      { name: "Acts", chapters: 28 },
+      { name: "Romans", chapters: 16 },
+      { name: "1 Corinthians", chapters: 16 },
+      { name: "2 Corinthians", chapters: 13 },
+      { name: "Galatians", chapters: 6 },
+      { name: "Ephesians", chapters: 6 },
+      { name: "Philippians", chapters: 4 },
+      { name: "Colossians", chapters: 4 },
+      { name: "1 Thessalonians", chapters: 5 },
+      { name: "2 Thessalonians", chapters: 3 },
+      { name: "1 Timothy", chapters: 6 },
+      { name: "2 Timothy", chapters: 4 },
+      { name: "Titus", chapters: 3 },
+      { name: "Philemon", chapters: 1 },
+      { name: "Hebrews", chapters: 13 },
+      { name: "James", chapters: 5 },
+      { name: "1 Peter", chapters: 5 },
+      { name: "2 Peter", chapters: 3 },
+      { name: "1 John", chapters: 5 },
+      { name: "2 John", chapters: 1 },
+      { name: "3 John", chapters: 1 },
+      { name: "Jude", chapters: 1 },
+      { name: "Revelation", chapters: 22 }
+    ];
+
+    const TOTAL_CHAPTERS_WHOLE_BIBLE = BOOKS.reduce((s, b) => s + b.chapters, 0);
+    const NT_START_INDEX = BOOKS.findIndex(b => b.name === "Matthew");
+    const TOTAL_CHAPTERS_NT = BOOKS.slice(NT_START_INDEX).reduce((s, b) => s + b.chapters, 0);
+
+    // Helpers
+    function formatDate(date) {
+      const opts = { weekday: "short", month: "short", day: "numeric" };
+      return date.toLocaleDateString(undefined, opts);
+    }
+
+    function getDayDifference(start, date) {
+      const ms = date.setHours(0, 0, 0, 0) - start.setHours(0, 0, 0, 0);
+      return Math.floor(ms / (1000 * 60 * 60 * 24));
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    /***********************************************
+     *     PLAN GENERATION (WHOLE & NEW TEST)      *
+     ***********************************************/
+
+    /**
+     * Generates a sequential reading plan by distributing chapters across days.
+     * Each day has 3–4 chapters so the whole Bible fits in 365–366 days.
+     */
+    function generateWholeBiblePlan(totalDays) {
+      const chaptersPerDayBase = Math.floor(TOTAL_CHAPTERS_WHOLE_BIBLE / totalDays);
+      let extraChapters = TOTAL_CHAPTERS_WHOLE_BIBLE % totalDays;
+
+      const plan = [];
+      let currentBookIndex = 0;
+      let currentChapter = 1;
+
+      for (let day = 0; day < totalDays; day++) {
+        const chaptersToday = chaptersPerDayBase + (extraChapters > 0 ? 1 : 0);
+        if (extraChapters > 0) extraChapters--;
+
+        const readings = [];
+        let chaptersRemaining = chaptersToday;
+
+        while (chaptersRemaining > 0 && currentBookIndex < BOOKS.length) {
+          const book = BOOKS[currentBookIndex];
+          const startChapter = currentChapter;
+          const remainingChaptersInBook = book.chapters - currentChapter + 1;
+          const chaptersFromThisBook = Math.min(remainingChaptersInBook, chaptersRemaining);
+          const endChapter = startChapter + chaptersFromThisBook - 1;
+
+          readings.push({
+            book: book.name,
+            startChapter,
+            endChapter
+          });
+
+          chaptersRemaining -= chaptersFromThisBook;
+          currentChapter = endChapter + 1;
+
+          if (currentChapter > book.chapters) {
+            currentBookIndex++;
+            currentChapter = 1;
+          }
+        }
+
+        plan.push({
+          dayIndex: day + 1,
+          readings
+        });
+      }
+
+      return plan;
+    }
+
+    function generateNewTestamentPlan(totalDays) {
+      const chaptersPerDayBase = Math.floor(TOTAL_CHAPTERS_NT / totalDays);
+      let extraChapters = TOTAL_CHAPTERS_NT % totalDays;
+
+      const plan = [];
+      let currentBookIndex = NT_START_INDEX;
+      let currentChapter = 1;
+
+      for (let day = 0; day < totalDays; day++) {
+        const chaptersToday = chaptersPerDayBase + (extraChapters > 0 ? 1 : 0);
+        if (extraChapters > 0) extraChapters--;
+
+        const readings = [];
+        let chaptersRemaining = chaptersToday;
+
+        while (chaptersRemaining > 0 && currentBookIndex < BOOKS.length) {
+          const book = BOOKS[currentBookIndex];
+          const startChapter = currentChapter;
+          const remainingChaptersInBook = book.chapters - currentChapter + 1;
+          const chaptersFromThisBook = Math.min(remainingChaptersInBook, chaptersRemaining);
+          const endChapter = startChapter + chaptersFromThisBook - 1;
+
+          readings.push({
+            book: book.name,
+            startChapter,
+            endChapter
+          });
+
+          chaptersRemaining -= chaptersFromThisBook;
+          currentChapter = endChapter + 1;
+
+          if (currentChapter > book.chapters) {
+            currentBookIndex++;
+            currentChapter = 1;
+          }
+        }
+
+        plan.push({
+          dayIndex: day + 1,
+          readings
+        });
+      }
+
+      return plan;
+    }
+
+    const CUSTOM_PLAN_2026 = [
+  {
+    dayIndex: 1,
+    readings: [
+      { book: "Genesis", startChapter: 1, endChapter: 3 }
+    ]
+  },
+  {
+    dayIndex: 2,
+    readings: [
+      { book: "Genesis", startChapter: 4, endChapter: 6 }
+    ]
+  },
+  {
+    dayIndex: 3,
+    readings: [
+      { book: "Matthew", startChapter: 1, endChapter: 2 }
+    ]
+  },
+  // Keep adding days...
+];
+
+    /***********************************************
+     *           STATE & LOCAL STORAGE             *
+     ***********************************************/
+
+    const STORAGE_KEY_SETTINGS = "bible_planner_settings_v1";
+    const STORAGE_KEY_PROGRESS = "bible_planner_progress_v1";
+
+    const defaultSettings = {
+      planId: "whole_bible_2026",
+      startDate: "2026-01-01",
+      totalDays: 365
+    };
+
+    let settings = { ...defaultSettings };
+    let progress = {
+      // planId: { completedDays: [1,2,...] }
+    };
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          settings = { ...settings, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Could not load settings", e);
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch (e) {
+        console.warn("Could not save settings", e);
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PROGRESS);
+        if (raw) {
+          progress = JSON.parse(raw) || {};
+        }
+      } catch (e) {
+        console.warn("Could not load progress", e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
+      } catch (e) {
+        console.warn("Could not save progress", e);
+      }
+    }
+
+    function getPlanProgress(planId) {
+      if (!progress[planId]) {
+        progress[planId] = { completedDays: [] };
+      }
+      return progress[planId];
+    }
+
+    function toggleDayCompletion(planId, dayIndex) {
+      const p = getPlanProgress(planId);
+      const idx = p.completedDays.indexOf(dayIndex);
+      if (idx === -1) {
+        p.completedDays.push(dayIndex);
+      } else {
+        p.completedDays.splice(idx, 1);
+      }
+      saveProgress();
+    }
+
+    function resetPlanProgress(planId) {
+      const p = getPlanProgress(planId);
+      p.completedDays = [];
+      saveProgress();
+    }
+
+    /***********************************************
+     *            PLAN CONFIG & METADATA           *
+     ***********************************************/
+
+    function getPlanConfig(planId) {
+      if (planId === "custom_2026") {
+  return {
+    id: "custom_2026",
+    name: "Bible reading record",
+    totalDays: CUSTOM_PLAN_2026.length,
+    chaptersTotal: 0, // optional, you can calculate if you want
+    description: "My own reading schedule",
+    startDateDefault: "2026-01-01"
+  };
+}
+    }
+
+    function buildPlan(planId, totalDays) {
+  return CUSTOM_PLAN_2026;
+}
+
+    /***********************************************
+     *                  RENDERING                  *
+     ***********************************************/
+
+    // Elements
+    const todayDateTextEl = document.getElementById("todayDateText");
+    const todayPlanInfoEl = document.getElementById("todayPlanInfo");
+    const yearLabelEl = document.getElementById("yearLabel");
+    const planNameChipEl = document.getElementById("planNameChip");
+    const planDatesChipEl = document.getElementById("planDatesChip");
+    const planSummaryChipEl = document.getElementById("planSummaryChip");
+    const chaptersCountLabelEl = document.getElementById("chaptersCountLabel");
+    const currentDayIndexLabelEl = document.getElementById("currentDayIndexLabel");
+    const totalDaysLabelEl = document.getElementById("totalDaysLabel");
+    const progressPercentLabelEl = document.getElementById("progressPercentLabel");
+    const completedDaysLabelEl = document.getElementById("completedDaysLabel");
+    const remainingDaysLabelEl = document.getElementById("remainingDaysLabel");
+    const progressFillEl = document.getElementById("progressFill");
+    const todayReadingsContainerEl = document.getElementById("todayReadingsContainer");
+    const planSelectEl = document.getElementById("planSelect");
+    const startDateEl = document.getElementById("startDate");
+    const daysHeaderLabelEl = document.getElementById("daysHeaderLabel");
+    const daysListEl = document.getElementById("daysList");
+    const resetProgressBtnEl = document.getElementById("resetProgressBtn");
+    const warningTextEl = document.getElementById("warningText");
+    const markTodayDoneBtnEl = document.getElementById("markTodayDoneBtn");
+    const goToTodayBtnEl = document.getElementById("goToTodayBtn");
+
+    let currentPlan = [];
+    let currentTodayIndex = 1;
+
+    function renderHeaderAndMeta() {
+      const today = new Date();
+      todayDateTextEl.textContent = formatDate(today);
+
+      const planConfig = getPlanConfig(settings.planId);
+      yearLabelEl.textContent = `Year 2026 · ${planConfig.name}`;
+      planNameChipEl.textContent = planConfig.name;
+      planSummaryChipEl.textContent = planConfig.description;
+      chaptersCountLabelEl.textContent = planConfig.chaptersTotal.toString();
+      totalDaysLabelEl.textContent = planConfig.totalDays.toString();
+      daysHeaderLabelEl.textContent = `Every day of your ${planConfig.name}`;
+
+      const startDate = new Date(settings.startDate);
+      const endDate = new Date(startDate.getTime());
+      endDate.setDate(endDate.getDate() + planConfig.totalDays - 1);
+
+      const startLabel = startDate.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      const endLabel = endDate.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      planDatesChipEl.textContent = `${startLabel} – ${endLabel}`;
+
+      // Info line
+      todayPlanInfoEl.textContent = `Your custom schedule starting ${startLabel} ${startDate.getFullYear()}, reading KJV.`;
+    }
+
+    function formatReading(reading) {
+      if (reading.startChapter === reading.endChapter) {
+        return `${reading.book} ${reading.startChapter}`;
+      }
+      return `${reading.book} ${reading.startChapter}–${reading.endChapter}`;
+    }
+
+    function renderTodaySection() {
+      todayReadingsContainerEl.innerHTML = "";
+
+      const today = new Date();
+      const start = new Date(settings.startDate);
+      const diff = getDayDifference(start, today);
+      const planConfig = getPlanConfig(settings.planId);
+
+      let dayIndex = clamp(diff + 1, 1, planConfig.totalDays);
+      currentTodayIndex = dayIndex;
+      currentDayIndexLabelEl.textContent = dayIndex.toString();
+
+      const dayEntry = currentPlan[dayIndex - 1];
+      const planProgress = getPlanProgress(settings.planId);
+      const isTodayCompleted = planProgress.completedDays.includes(dayIndex);
+
+      if (!dayEntry) return;
+
+      dayEntry.readings.forEach((r, i) => {
+        const pill = document.createElement("div");
+        pill.className = "reading-pill";
+
+        const main = document.createElement("div");
+        main.className = "reading-pill-main";
+
+        const title = document.createElement("strong");
+        title.textContent = formatReading(r);
+
+        const small = document.createElement("small");
+        small.textContent = `Day ${dayIndex} · Reading ${i + 1}`;
+
+        main.appendChild(title);
+        main.appendChild(small);
+
+        const status = document.createElement("span");
+        status.className = "reading-status" + (isTodayCompleted ? " done" : "");
+        status.textContent = isTodayCompleted ? "Done" : "Pending";
+
+        pill.appendChild(main);
+        pill.appendChild(status);
+        todayReadingsContainerEl.appendChild(pill);
+      });
+
+      markTodayDoneBtnEl.textContent = isTodayCompleted ? "Unmark today" : "Mark today as done";
+    }
+
+    function renderProgress() {
+      const planConfig = getPlanConfig(settings.planId);
+      const planProgress = getPlanProgress(settings.planId);
+      const completed = planProgress.completedDays.length;
+      const remaining = planConfig.totalDays - completed;
+      const percent = Math.round((completed / planConfig.totalDays) * 100);
+
+      completedDaysLabelEl.textContent = completed.toString();
+      remainingDaysLabelEl.textContent = remaining.toString();
+      progressPercentLabelEl.textContent = `${percent}%`;
+      progressFillEl.style.width = `${percent}%`;
+    }
+
+    function renderDaysList() {
+      daysListEl.innerHTML = "";
+      const planConfig = getPlanConfig(settings.planId);
+      const planProgress = getPlanProgress(settings.planId);
+      const today = new Date();
+      const start = new Date(settings.startDate);
+
+      currentPlan.forEach(dayEntry => {
+        const dayIndex = dayEntry.dayIndex;
+        const date = new Date(start.getTime());
+        date.setDate(start.getDate() + dayIndex - 1);
+
+        const isToday = getDayDifference(date, today) === 0;
+        const isCompleted = planProgress.completedDays.includes(dayIndex);
+
+        const row = document.createElement("div");
+        row.className = "day-row";
+
+        const main = document.createElement("div");
+        main.className = "day-main";
+
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = `Day ${dayIndex}`;
+
+        const dateSmall = document.createElement("small");
+        dateSmall.textContent = formatDate(date);
+
+        const readingSmall = document.createElement("small");
+        readingSmall.textContent = dayEntry.readings.map(formatReading).join(" · ");
+
+        main.appendChild(titleSpan);
+        main.appendChild(dateSmall);
+        main.appendChild(readingSmall);
+
+        const actions = document.createElement("div");
+        actions.className = "day-actions";
+
+        const checkbox = document.createElement("div");
+        checkbox.className = "day-checkbox" + (isCompleted ? " checked" : "");
+        checkbox.textContent = isCompleted ? "✓" : "";
+
+        checkbox.addEventListener("click", () => {
+          toggleDayCompletion(settings.planId, dayIndex);
+          renderProgress();
+          renderTodaySection();
+          renderDaysList();
+        });
+
+        const statusLabel = document.createElement("span");
+        statusLabel.className = "day-status-label" + (isCompleted ? " done" : "");
+        statusLabel.textContent = isCompleted ? "Completed" : "Not yet";
+
+        actions.appendChild(checkbox);
+        actions.appendChild(statusLabel);
+
+        if (isToday) {
+          const badge = document.createElement("span");
+          badge.className = "day-today-badge";
+          badge.textContent = "Today";
+          actions.appendChild(badge);
+
+          // Auto-scroll to today's row
+          setTimeout(() => {
+            row.scrollIntoView({ block: "center", behavior: "smooth" });
+          }, 0);
+        }
+
+        row.appendChild(main);
+        row.appendChild(actions);
+
+        daysListEl.appendChild(row);
+      });
+    }
+
+    /***********************************************
+     *                  EVENTS                     *
+     ***********************************************/
+
+    function applySettingsAndRender() {
+      const planConfig = getPlanConfig(settings.planId);
+
+      // Make sure totalDays is correct for this plan
+      settings.totalDays = planConfig.totalDays;
+
+      // Ensure start date has a value
+      if (!settings.startDate) {
+        settings.startDate = planConfig.startDateDefault;
+      }
+
+      // Build plan array
+      currentPlan = buildPlan(settings.planId, planConfig.totalDays);
+
+      // Inputs
+      planSelectEl.value = settings.planId;
+      startDateEl.value = settings.startDate;
+
+      // Warning text
+      warningTextEl.style.display = "block";
+
+      renderHeaderAndMeta();
+      renderProgress();
+      renderTodaySection();
+      renderDaysList();
+      saveSettings();
+    }
+
+    planSelectEl.addEventListener("change", () => {
+      const newPlanId = planSelectEl.value;
+      const newConfig = getPlanConfig(newPlanId);
+
+      settings.planId = newPlanId;
+
+      // If user had a custom start date, keep it, otherwise use default
+      if (!settings.startDate) {
+        settings.startDate = newConfig.startDateDefault;
+      }
+
+      applySettingsAndRender();
+    });
+
+    startDateEl.addEventListener("change", () => {
+      const val = startDateEl.value;
+      if (!val) return;
+      settings.startDate = val;
+      applySettingsAndRender();
+    });
+
+    resetProgressBtnEl.addEventListener("click", () => {
+      const confirmReset = confirm("Reset all progress for this plan on this device?");
+      if (!confirmReset) return;
+      resetPlanProgress(settings.planId);
+      renderProgress();
+      renderTodaySection();
+      renderDaysList();
+    });
+
+    markTodayDoneBtnEl.addEventListener("click", () => {
+      toggleDayCompletion(settings.planId, currentTodayIndex);
+      renderProgress();
+      renderTodaySection();
+      renderDaysList();
+    });
+
+    goToTodayBtnEl.addEventListener("click", () => {
+      const rows = Array.from(document.querySelectorAll(".day-row"));
+      // Find row that contains a "Today" badge
+      const todayRow = rows.find(row =>
+        row.querySelector(".day-today-badge")
+      );
+      if (todayRow) {
+        todayRow.scrollIntoView({ block: "center", behavior: "smooth" });
+      } else {
+        // If today isn’t inside the plan range, just scroll to top
+        daysListEl.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    /***********************************************
+     *                  INIT                       *
+     ***********************************************/
+
+    (function init() {
+      loadSettings();
+      loadProgress();
+
+      // Default start date if empty
+      if (!settings.startDate) {
+        settings.startDate = defaultSettings.startDate;
+      }
+
+      applySettingsAndRender();
+    })();
+  </script>
+</body>
+</html>
